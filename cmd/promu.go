@@ -135,7 +135,9 @@ func Execute() {
 	case releasecmd.FullCommand():
 		runRelease(optArg(*releaseLocation, 0, "."))
 	case tarballcmd.FullCommand():
-		runTarball(optArg(*tarBinariesLocation, 0, "."))
+		if err := runTarball(optArg(*tarBinariesLocation, 0, ".")); err != nil {
+			fatal(err)
+		}
 	case versioncmd.FullCommand():
 		runVersion()
 	case codesigncmd.FullCommand():
