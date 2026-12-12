@@ -142,6 +142,8 @@ func repoLocation(repo string) (string, error) {
 	}
 
 	repo = fmt.Sprintf("%s%s", strings.Split(u.Host, ":")[0], u.Path)
+	// Git accepts remote URLs with a trailing slash (e.g. repo.git/).
+	repo = strings.TrimRight(repo, "/")
 	repo = strings.TrimSuffix(repo, ".git")
 	return repo, nil
 }

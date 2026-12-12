@@ -64,6 +64,9 @@ func TestRepoLocation(t *testing.T) {
 		{"https://github.com/prometheus/promu.git", "github.com/prometheus/promu"},
 		{"ssh://git@gitlab.fr:22443/prometheus/promu.git", "gitlab.fr/prometheus/promu"},
 		{"https://sdurrheimer@gitlab.fr/prometheus/promu.git", "gitlab.fr/prometheus/promu"},
+		{"https://github.com/prometheus/promu/", "github.com/prometheus/promu"},
+		{"https://github.com/prometheus/promu.git/", "github.com/prometheus/promu"},
+		{"git@github.com:prometheus/promu.git/", "github.com/prometheus/promu"},
 	}
 
 	for _, tc := range repoTests {
