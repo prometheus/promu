@@ -39,7 +39,9 @@ func runCrossbuildTarballs() {
 			log.Fatalf("bad .build/%s directory naming, should be <GOOS>-<GOARCH>", platform)
 		}
 
-		runTarball(filepath.Join(".build", dir.Name()))
+		if err := runTarball(filepath.Join(".build", dir.Name())); err != nil {
+			fatal(err)
+		}
 	}
 
 	defer os.Unsetenv("GOOS")

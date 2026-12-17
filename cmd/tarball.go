@@ -41,7 +41,7 @@ var (
 	tarBinariesLocation = tarballcmd.Arg("location", "location of binaries to tar").Default(".").Strings()
 )
 
-func runTarball(binariesLocation string) {
+func runTarball(binariesLocation string) error {
 	if tarballPrefixSet {
 		config.Tarball.Prefix = *tarballPrefix
 	}
@@ -64,18 +64,23 @@ func runTarball(binariesLocation string) {
 	dir := filepath.Join(tmpDir, name)
 
 	if err := os.MkdirAll(dir, 0o777); err != nil {
-		fatal(fmt.Errorf("failed to create directory: %w", err))
+		return fmt.Errorf("failed to create directory: %w", err)
 	}
 	defer sh.RunCommand("rm", "-rf", tmpDir)
 
 	projectFiles := config.Tarball.Files
 	for _, file := range projectFiles {
-		sh.RunCommand("cp", "-dR", file, dir)
+		if err := sh.RunCommand("cp", "-dR", file, dir); err != nil {
+			return fmt.Errorf("copy %q: %w", file, err)
+		}
 	}
 
 	for _, binary := range binaries {
 		binaryName := fmt.Sprintf("%s%s", binary.Name, ext)
-		sh.RunCommand("cp", "-dR", filepath.Join(binariesLocation, binaryName), dir)
+		source := filepath.Join(binariesLocation, binaryName)
+		if err := sh.RunCommand("cp", "-dR", source, dir); err != nil {
+			return fmt.Errorf("copy %q: %w", source, err)
+		}
 	}
 
 	if !fileExists(prefix) {
@@ -92,9 +97,10 @@ func runTarball(binariesLocation string) {
 		archive := name + ".zip"
 		fmt.Println(" >  ", archive)
 		if err := createZIP(filepath.Join(prefix, archive), dir); err != nil {
-			fatal(fmt.Errorf("could not create ZIP archive: %w", err))
+			return fmt.Errorf("could not create ZIP archive: %w", err)
 		}
 	}
+	return nil
 }
 
 // createZIP creates a ZIP archive at the given path containing the specified
